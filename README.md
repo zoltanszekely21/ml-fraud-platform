@@ -2,14 +2,6 @@
 
 Reference architecture for a real-time card-not-present fraud detection system on Azure, with an LLM investigation copilot. Built as a portfolio project. Nothing here is actually deployed — running it would cost roughly $2-3k/month and I'm not paying that to keep a demo alive.
 
-This is the fourth in a series I built to work through different sides of platform/MLOps engineering. The others:
-
-- [primary-markets-devops-platform](https://github.com/zoltan-szekely/primary-markets-devops-platform) — AWS/EKS, focus on issuance lifecycle and release engineering
-- [capital-markets-event-platform](https://github.com/zoltan-szekely/capital-markets-event-platform) — Azure/AKS, focus on streaming and backpressure
-- [quant-risk-analytics-platform](https://github.com/zoltan-szekely/quant-risk-analytics-platform) — Azure/AKS/Ray, focus on distributed batch numerical compute
-
-This one is the ML/AI runtime piece: training pipelines, model registry, drift-triggered retraining, low-latency online inference, and an LLM-powered investigation agent. Read alongside the others or standalone, your call.
-
 ## Why I built this
 
 I wanted to work through the operational shape of an ML platform end to end. Drift detection that actually triggers retraining; a model registry I can rollback against; an LLM that doesn't live on the scoring hot path because it can't. Most "MLOps demos" stop at "we trained a model and called it from FastAPI". I wanted the loop closed and the operational artifacts (runbooks, postmortems, SLOs) to be the deliverable, not the model.
