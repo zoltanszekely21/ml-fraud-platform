@@ -1,4 +1,4 @@
-# ml-fraud-platform
+# Real-Time ML Platform - Fraud Detection & Investigation (Azure / AKS / MLflow / Azure OpenAI)
 
 Reference architecture for a real-time card-not-present fraud detection system on Azure, with an LLM investigation copilot. Built as a portfolio project. Nothing here is actually deployed — running it would cost roughly $2-3k/month and I'm not paying that to keep a demo alive.
 
