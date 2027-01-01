@@ -1,0 +1,8 @@
+{
+  "transaction_id": "tx_2026-05-21_a1b2c3d4",
+  "customer_id": "cust_e0f1a2b3",
+  "amount": 247.50,
+  "currency": "EUR",
+  "merchant_id": "merch_7f8a9b0c",
+  "timestamp": "2026-05-21T18:14:23.501Z"
+}

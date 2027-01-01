@@ -1,0 +1,18 @@
+apiVersion: datadoghq.com/v1alpha1
+kind: DatadogMonitor
+metadata:
+  name: retraining-loop-no-promotion-90d
+  namespace: datadog
+spec:
+  name: "[ml-fraud] No successful model promotion in 90 days"
+  type: metric alert
+  query: |
+    max(last_24h):max:model_promoter.days_since_last_promotion{env:prod} > 90
+  message: |
+    No successful model promotion in 90+ days.
+    Loop may be stuck.
+    Runbook: docs/sre-ops/runbooks/retraining-loop-stuck.md
+    @ml-platform-team
+  tags:
+    - "service:model-promoter"
+    - "severity:p2"

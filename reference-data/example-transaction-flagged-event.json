@@ -1,0 +1,13 @@
+{
+  "event_id": "ev_8a7b6c5d-4e3f-2a1b-0c9d-8e7f6a5b4c3d",
+  "event_time": "2026-05-21T18:14:23.612Z",
+  "transaction_id": "tx_2026-05-21_a1b2c3d4",
+  "customer_id": "cust_e0f1a2b3",
+  "amount": 247.50,
+  "currency": "EUR",
+  "merchant_id": "merch_7f8a9b0c",
+  "score": 0.83,
+  "model_version": "fraud-scorer:v23",
+  "flagging_reason": "score_above_review_threshold",
+  "trace_id": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+}

@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: feature-service
+  namespace: ml-serving
+  annotations:
+    azure.workload.identity/client-id: ${FEATURE_SERVICE_AAD_CLIENT_ID}
+  labels:
+    azure.workload.identity/use: "true"

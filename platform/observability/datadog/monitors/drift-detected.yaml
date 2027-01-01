@@ -1,0 +1,18 @@
+apiVersion: datadoghq.com/v1alpha1
+kind: DatadogMonitor
+metadata:
+  name: feature-drift-detected
+  namespace: datadog
+spec:
+  name: "[ml-fraud] Feature drift PSI > 0.2"
+  type: metric alert
+  query: |
+    max(last_1h):max:drift_monitor.feature_psi{env:prod} by {feature} > 0.2
+  message: |
+    Feature drift detected on {{feature.name}}.
+    The retraining loop should pick this up automatically.
+    Runbook: docs/sre-ops/runbooks/drift-incident-response.md
+    @ml-platform-team
+  tags:
+    - "service:drift-monitor"
+    - "severity:p2"

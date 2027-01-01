@@ -1,0 +1,19 @@
+apiVersion: datadoghq.com/v1alpha1
+kind: DatadogMonitor
+metadata:
+  name: score-distribution-drift
+  namespace: datadog
+spec:
+  name: "[ml-fraud] score distribution PSI > 0.15 vs previous revision"
+  type: metric alert
+  query: |
+    avg(last_30m):max:scoring_api.score_distribution_psi_vs_previous_revision{env:prod} > 0.15
+  message: |
+    Score distribution PSI vs previous revision > 0.15.
+    This typically indicates a model regression during canary.
+    Auto-rollback should be triggered.
+    Runbook: docs/sre-ops/runbooks/model-rollback.md
+    @pagerduty-ml-platform
+  tags:
+    - "service:scoring-api"
+    - "severity:p1"

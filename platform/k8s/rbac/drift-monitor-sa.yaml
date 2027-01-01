@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: drift-monitor
+  namespace: ml-batch
+  annotations:
+    azure.workload.identity/client-id: ${DRIFT_MONITOR_AAD_CLIENT_ID}
+  labels:
+    azure.workload.identity/use: "true"

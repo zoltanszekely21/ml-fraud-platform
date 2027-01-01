@@ -1,0 +1,18 @@
+apiVersion: datadoghq.com/v1alpha1
+kind: DatadogMonitor
+metadata:
+  name: llm-cost-spike
+  namespace: datadog
+spec:
+  name: "[ml-fraud] LLM daily token cost above 5x baseline"
+  type: metric alert
+  query: |
+    sum(last_4h):sum:investigation_agent.llm_tokens_cost_usd{env:prod}.as_count() >
+    5 * sum:investigation_agent.llm_tokens_cost_baseline_usd{env:prod}.as_count()
+  message: |
+    LLM daily token cost > 5x baseline.
+    Runbook: docs/sre-ops/runbooks/llm-cost-spike.md
+    @pagerduty-ml-platform
+  tags:
+    - "service:investigation-agent"
+    - "severity:p1"

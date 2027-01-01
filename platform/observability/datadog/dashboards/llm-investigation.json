@@ -1,0 +1,22 @@
+{
+  "title": "Investigation Agent, LLM Operations",
+  "widgets": [
+    {"definition": {"type": "slo", "title": "Investigation success rate SLO", "slo_id": "investigation-agent-success"}},
+    {"definition": {"type": "timeseries", "title": "Latency p50/p95/p99", "requests": [
+      {"q": "p50:investigation_agent.duration_seconds{env:prod}", "display_type": "line"},
+      {"q": "p95:investigation_agent.duration_seconds{env:prod}", "display_type": "line"},
+      {"q": "p99:investigation_agent.duration_seconds{env:prod}", "display_type": "line"}
+    ]}},
+    {"definition": {"type": "timeseries", "title": "Tokens per investigation (p50/p99)", "requests": [
+      {"q": "p50:investigation_agent.tokens_per_investigation{env:prod}", "display_type": "line"},
+      {"q": "p99:investigation_agent.tokens_per_investigation{env:prod}", "display_type": "line"}
+    ]}},
+    {"definition": {"type": "timeseries", "title": "Structured-output retry rate", "requests": [
+      {"q": "sum:investigation_agent.structured_output_retries{env:prod}.as_rate() / sum:investigation_agent.events_consumed{env:prod}.as_rate()", "display_type": "line"}
+    ]}},
+    {"definition": {"type": "timeseries", "title": "DLQ rate", "requests": [
+      {"q": "sum:investigation_agent.dlq_messages{env:prod}.as_rate()", "display_type": "line"}
+    ]}}
+  ],
+  "layout_type": "ordered"
+}

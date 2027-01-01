@@ -1,0 +1,56 @@
+# Default values for scoring-api.
+# Override per environment in envs/<env>/values-<env>.yaml.
+
+image:
+  repository: acrprodmlfraudweu.azurecr.io/scoring-api
+  tag: "" # set per release
+  pullPolicy: IfNotPresent
+
+replicaCount: 2
+
+serviceAccount:
+  name: scoring-api
+  annotations:
+    azure.workload.identity/client-id: ""
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 256Mi
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+
+nodeSelector:
+  workload: ml-serving
+
+tolerations:
+  - key: workload
+    operator: Equal
+    value: ml-serving
+    effect: NoSchedule
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  fsGroup: 65532
+
+securityContext:
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: [ALL]
+
+service:
+  type: ClusterIP
+  port: 8080
+
+datadog:
+  enabled: true
+  env: prod
+  service: scoring-api
+  version: ""
+
+env: prod
+team: ml-platform
+costCenter: fraud-platform

@@ -1,0 +1,14 @@
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sAllowedRepos
+metadata:
+  name: image-from-acr
+spec:
+  match:
+    kinds:
+      - apiGroups: [""]
+        kinds: ["Pod"]
+    excludedNamespaces: [kube-system, gatekeeper-system, datadog, istio-system]
+  parameters:
+    repos:
+      - "acrprodmlfraudweu.azurecr.io/"
+      - "mcr.microsoft.com/"  # for system images

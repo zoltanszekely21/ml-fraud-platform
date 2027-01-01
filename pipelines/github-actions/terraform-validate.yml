@@ -1,0 +1,64 @@
+name: terraform-validate
+
+on:
+  push:
+    paths: ['infra/terraform/**']
+  pull_request:
+    paths: ['infra/terraform/**']
+
+jobs:
+  validate:
+    strategy:
+      matrix:
+        env: [dev, uat, prod]
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.7.5
+
+      - name: tflint
+        uses: terraform-linters/setup-tflint@v4
+      - run: tflint --recursive
+
+      - name: Checkov
+        uses: bridgecrewio/checkov-action@master
+        with:
+          directory: infra/terraform
+          framework: terraform
+          quiet: true
+          soft_fail: false
+
+      - name: Terraform fmt check
+        run: |
+          cd infra/terraform
+          terraform fmt -check -recursive
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id:       ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id:       ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Terraform init
+        run: |
+          cd infra/terraform/envs/${{ matrix.env }}
+          terraform init -input=false -backend=false
+
+      - name: Terraform validate
+        run: |
+          cd infra/terraform/envs/${{ matrix.env }}
+          terraform validate
+
+      - name: Terraform plan (PR comment only)
+        if: github.event_name == 'pull_request'
+        run: |
+          cd infra/terraform/envs/${{ matrix.env }}
+          terraform init -input=false
+          terraform plan -no-color -out=plan.bin || true

@@ -1,0 +1,19 @@
+apiVersion: datadoghq.com/v1alpha1
+kind: DatadogSLO
+metadata:
+  name: scoring-api-latency
+  namespace: datadog
+spec:
+  name: "scoring-api latency p99 < 100ms"
+  description: "99% of 1-minute windows must have ≥99% of requests under 100ms"
+  type: metric
+  query:
+    numerator:   "sum:scoring_api.requests_under_100ms{env:prod}.as_count()"
+    denominator: "sum:scoring_api.requests_total{env:prod}.as_count()"
+  thresholds:
+    - target: 99.0
+      timeframe: "30d"
+      warning: 99.3
+  tags:
+    - "service:scoring-api"
+    - "platform:ml-fraud"

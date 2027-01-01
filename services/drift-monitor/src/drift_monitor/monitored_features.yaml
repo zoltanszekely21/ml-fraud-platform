@@ -1,0 +1,14 @@
+# Features monitored by drift-monitor. Add new features here.
+features:
+  - { name: amount, kind: numeric }
+  - { name: customer_30d_avg_amount, kind: numeric }
+  - { name: customer_30d_txn_count, kind: numeric }
+  - { name: customer_decline_rate_7d, kind: numeric }
+  - { name: velocity_txns_1h, kind: numeric }
+  - { name: velocity_txns_24h, kind: numeric }
+  - { name: velocity_txns_7d, kind: numeric }
+  - { name: merchant_risk_score, kind: numeric }
+  - { name: merchant_category, kind: categorical }
+  - { name: geo_distance_from_typical, kind: numeric }
+  - { name: transaction_hour_of_day, kind: numeric, excluded_from_retraining_trigger: true }
+  - { name: transaction_day_of_week, kind: numeric, excluded_from_retraining_trigger: true }

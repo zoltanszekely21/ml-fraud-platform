@@ -1,0 +1,23 @@
+# Scale investigation-agent on Event Hubs consumer lag.
+# Each pod processes ~1 investigation every 15-30s; threshold at queue depth 5.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: investigation-agent
+  namespace: llm
+spec:
+  scaleTargetRef:
+    name: investigation-agent
+  minReplicaCount: 1
+  maxReplicaCount: 5
+  pollingInterval: 30
+  cooldownPeriod: 120
+  triggers:
+    - type: azure-eventhub
+      metadata:
+        eventHubNamespace: ehns-prod-mlfraud-weu
+        eventHubName: transactions.flagged
+        consumerGroup: investigation-agent
+        unprocessedEventThreshold: "5"
+      authenticationRef:
+        name: investigation-agent-eventhub-auth

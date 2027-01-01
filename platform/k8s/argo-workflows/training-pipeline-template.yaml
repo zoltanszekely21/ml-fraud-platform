@@ -1,0 +1,181 @@
+# Reusable training pipeline template.
+# Submitted by training-orchestrator on a DriftDetected event, or by an
+# operator manually via `argo submit`.
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: training-pipeline
+  namespace: ml-batch
+spec:
+  serviceAccountName: training-orchestrator
+  entrypoint: train
+  arguments:
+    parameters:
+      - name: data-window-days
+        value: "90"
+      - name: hpo-trials
+        value: "30"
+      - name: candidate-tag
+        value: "drift-triggered"
+
+  templates:
+    - name: train
+      dag:
+        tasks:
+          - name: extract-data
+            template: extract-data
+          - name: engineer-features
+            template: engineer-features
+            dependencies: [extract-data]
+            arguments:
+              parameters:
+                - name: data-path
+                  value: "{{tasks.extract-data.outputs.parameters.data-path}}"
+          - name: hpo
+            template: hpo
+            dependencies: [engineer-features]
+            arguments:
+              parameters:
+                - name: features-path
+                  value: "{{tasks.engineer-features.outputs.parameters.features-path}}"
+          - name: train-final
+            template: train-final
+            dependencies: [hpo]
+            arguments:
+              parameters:
+                - name: hyperparameters
+                  value: "{{tasks.hpo.outputs.parameters.best-params}}"
+                - name: features-path
+                  value: "{{tasks.engineer-features.outputs.parameters.features-path}}"
+          - name: audit-data
+            template: audit-data
+            dependencies: [engineer-features]
+          - name: evaluate
+            template: evaluate
+            dependencies: [train-final]
+            arguments:
+              parameters:
+                - name: model-path
+                  value: "{{tasks.train-final.outputs.parameters.model-path}}"
+          - name: register
+            template: register
+            dependencies: [evaluate]
+            arguments:
+              parameters:
+                - name: model-path
+                  value: "{{tasks.train-final.outputs.parameters.model-path}}"
+                - name: metrics-path
+                  value: "{{tasks.evaluate.outputs.parameters.metrics-path}}"
+
+    - name: extract-data
+      container:
+        image: ${ACR_LOGIN_SERVER}/training-orchestrator:${IMAGE_TAG}
+        command: ["python", "-m", "training_orchestrator.steps.extract_data"]
+        args: ["--window-days", "{{workflow.parameters.data-window-days}}"]
+        resources:
+          requests: { cpu: "2", memory: "8Gi" }
+          limits:   { cpu: "4", memory: "16Gi" }
+      outputs:
+        parameters:
+          - name: data-path
+            valueFrom: { path: /tmp/data-path.txt }
+
+    - name: engineer-features
+      inputs:
+        parameters:
+          - name: data-path
+      container:
+        image: ${ACR_LOGIN_SERVER}/training-orchestrator:${IMAGE_TAG}
+        command: ["python", "-m", "training_orchestrator.steps.engineer_features"]
+        args: ["--data-path", "{{inputs.parameters.data-path}}"]
+        resources:
+          requests: { cpu: "4", memory: "16Gi" }
+          limits:   { cpu: "8", memory: "32Gi" }
+      outputs:
+        parameters:
+          - name: features-path
+            valueFrom: { path: /tmp/features-path.txt }
+
+    - name: hpo
+      inputs:
+        parameters:
+          - name: features-path
+      container:
+        image: ${ACR_LOGIN_SERVER}/training-orchestrator:${IMAGE_TAG}
+        command: ["python", "-m", "training_orchestrator.steps.hpo"]
+        args:
+          - "--features-path"
+          - "{{inputs.parameters.features-path}}"
+          - "--n-trials"
+          - "{{workflow.parameters.hpo-trials}}"
+        resources:
+          requests: { cpu: "4", memory: "8Gi" }
+          limits:   { cpu: "8", memory: "16Gi" }
+      outputs:
+        parameters:
+          - name: best-params
+            valueFrom: { path: /tmp/best-params.json }
+
+    - name: train-final
+      inputs:
+        parameters:
+          - name: hyperparameters
+          - name: features-path
+      container:
+        image: ${ACR_LOGIN_SERVER}/training-orchestrator:${IMAGE_TAG}
+        command: ["python", "-m", "training_orchestrator.steps.train_final"]
+        args:
+          - "--features-path"
+          - "{{inputs.parameters.features-path}}"
+          - "--hyperparameters"
+          - "{{inputs.parameters.hyperparameters}}"
+        resources:
+          requests: { cpu: "8", memory: "32Gi" }
+          limits:   { cpu: "16", memory: "64Gi" }
+      outputs:
+        parameters:
+          - name: model-path
+            valueFrom: { path: /tmp/model-path.txt }
+
+    - name: audit-data
+      container:
+        image: ${ACR_LOGIN_SERVER}/training-orchestrator:${IMAGE_TAG}
+        command: ["python", "-m", "training_orchestrator.steps.audit_data"]
+        resources:
+          requests: { cpu: "2", memory: "8Gi" }
+          limits:   { cpu: "4", memory: "16Gi" }
+
+    - name: evaluate
+      inputs:
+        parameters:
+          - name: model-path
+      container:
+        image: ${ACR_LOGIN_SERVER}/training-orchestrator:${IMAGE_TAG}
+        command: ["python", "-m", "training_orchestrator.steps.evaluate"]
+        args: ["--model-path", "{{inputs.parameters.model-path}}"]
+        resources:
+          requests: { cpu: "4", memory: "16Gi" }
+          limits:   { cpu: "8", memory: "32Gi" }
+      outputs:
+        parameters:
+          - name: metrics-path
+            valueFrom: { path: /tmp/metrics-path.txt }
+
+    - name: register
+      inputs:
+        parameters:
+          - name: model-path
+          - name: metrics-path
+      container:
+        image: ${ACR_LOGIN_SERVER}/training-orchestrator:${IMAGE_TAG}
+        command: ["python", "-m", "training_orchestrator.steps.register"]
+        args:
+          - "--model-path"
+          - "{{inputs.parameters.model-path}}"
+          - "--metrics-path"
+          - "{{inputs.parameters.metrics-path}}"
+          - "--candidate-tag"
+          - "{{workflow.parameters.candidate-tag}}"
+        resources:
+          requests: { cpu: "1", memory: "2Gi" }
+          limits:   { cpu: "1", memory: "4Gi" }

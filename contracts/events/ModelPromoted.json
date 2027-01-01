@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fraud-platform.example.com/ModelPromoted/v1",
+  "title": "ModelPromoted",
+  "description": "Emitted by model-promoter when a candidate model is promoted to Production (or explicitly rejected).",
+  "type": "object",
+  "required": ["event_id", "event_time", "model_name", "candidate_version", "outcome"],
+  "properties": {
+    "event_id": { "type": "string", "format": "uuid" },
+    "event_time": { "type": "string", "format": "date-time" },
+    "model_name": { "type": "string" },
+    "candidate_version": { "type": "string" },
+    "previous_production_version": { "type": "string" },
+    "outcome": { "type": "string", "enum": ["PROMOTE", "REJECT", "SUSPEND"] },
+    "reason": { "type": "string" },
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "auc_pr_diff": { "type": "number" },
+        "precision_at_recall_70_diff": { "type": "number" },
+        "brier_diff": { "type": "number" }
+      }
+    },
+    "actor": { "type": "string", "description": "Service principal or human AD UPN" }
+  }
+}

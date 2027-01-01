@@ -1,0 +1,8 @@
+# Example tfvars for production.
+# Real values come from CI/CD secrets and Key Vault.
+subscription_id              = "00000000-0000-0000-0000-000000000000"
+tenant_id                    = "00000000-0000-0000-0000-000000000000"
+aks_admin_group_object_ids   = ["00000000-0000-0000-0000-000000000000"]
+postgres_admin_username      = "mlfraudadmin"
+postgres_admin_password      = "<from-key-vault>"
+postgres_private_dns_zone_id = "/subscriptions/.../privateDnsZones/privatelink.postgres.database.azure.com"

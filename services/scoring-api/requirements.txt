@@ -1,0 +1,14 @@
+# Pinned for reproducible local installs.
+# pyproject.toml is the source of truth for ranges.
+fastapi==0.110.3
+uvicorn[standard]==0.27.1
+pydantic==2.6.4
+lightgbm==4.3.0
+numpy==1.26.4
+mlflow==2.11.3
+grpcio==1.62.1
+azure-eventhub==5.11.7
+azure-identity==1.15.0
+azure-storage-blob==12.19.1
+ddtrace==2.7.5
+structlog==24.1.0

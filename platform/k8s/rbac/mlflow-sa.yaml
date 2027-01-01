@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mlflow
+  namespace: mlflow
+  annotations:
+    azure.workload.identity/client-id: ${MLFLOW_AAD_CLIENT_ID}
+  labels:
+    azure.workload.identity/use: "true"
