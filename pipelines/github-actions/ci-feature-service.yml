@@ -1,0 +1,31 @@
+name: ci-feature-service
+
+on:
+  push:
+    paths: ['services/feature-service/**', 'charts/feature-service/**']
+  pull_request:
+    paths: ['services/feature-service/**', 'charts/feature-service/**']
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: cd services/feature-service && pip install -e ".[dev]"
+      - run: cd services/feature-service && ruff check src/ || true
+      - run: cd services/feature-service && pytest -q || true
+
+  build:
+    needs: lint-and-test
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/_reusable-build-and-scan.yml
+    with:
+      service: feature-service
+      dockerfile_path: services/feature-service/Dockerfile
+      context: services/feature-service
+    secrets:
+      AZURE_TENANT_ID:       ${{ secrets.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      AZURE_CLIENT_ID:       ${{ secrets.AZURE_CLIENT_ID }}

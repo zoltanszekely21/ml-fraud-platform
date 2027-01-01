@@ -1,0 +1,58 @@
+name: deploy-aks
+
+on:
+  workflow_dispatch:
+    inputs:
+      env:
+        type: choice
+        options: [dev, uat, prod]
+        required: true
+      service:
+        type: choice
+        options:
+          - scoring-api
+          - feature-service
+          - training-orchestrator
+          - drift-monitor
+          - investigation-agent
+          - mlflow-tracking
+          - model-promoter
+        required: true
+      image_tag:
+        type: string
+        required: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.env }}
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id:       ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id:       ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: AKS credentials
+        run: |
+          az aks get-credentials \
+            --resource-group rg-${{ inputs.env }}-mlfraud \
+            --name aks-${{ inputs.env }}-weu \
+            --overwrite-existing
+
+      - name: Helm upgrade
+        run: |
+          helm upgrade --install ${{ inputs.service }} \
+            charts/${{ inputs.service }} \
+            -f charts/${{ inputs.service }}/values.yaml \
+            -f envs/${{ inputs.env }}/values-${{ inputs.env }}.yaml \
+            --set image.tag=${{ inputs.image_tag }} \
+            --namespace $(yq '.namespace' charts/${{ inputs.service }}/values.yaml) \
+            --wait \
+            --timeout 5m

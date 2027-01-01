@@ -1,0 +1,24 @@
+# Scale scoring-api on actual request rate, not CPU.
+# A pod can handle ~50 RPS comfortably; threshold per replica is 50.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: scoring-api
+  namespace: ml-serving
+spec:
+  scaleTargetRef:
+    apiVersion: serving.knative.dev/v1
+    kind: Service
+    name: fraud-scorer-predictor-default
+  minReplicaCount: 2
+  maxReplicaCount: 10
+  pollingInterval: 15
+  cooldownPeriod: 60
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: http://prometheus.observability.svc.cluster.local:9090
+        metricName: scoring_api_requests_per_second
+        threshold: "50"
+        query: |
+          sum(rate(scoring_api_requests_total[1m])) by (deployment)

@@ -1,0 +1,26 @@
+# Multi-window multi-burn-rate alert for scoring-api latency SLO.
+# Google SRE pattern. Pages on fast burn or sustained slow burn.
+apiVersion: datadoghq.com/v1alpha1
+kind: DatadogMonitor
+metadata:
+  name: scoring-api-latency-burn-rate-fast
+  namespace: datadog
+spec:
+  name: "[ml-fraud] scoring-api latency SLO burn rate (fast)"
+  type: query alert
+  query: |
+    avg(last_5m):(
+      (1 - (sum:scoring_api.requests_under_100ms{env:prod}.as_count() /
+            sum:scoring_api.requests_total{env:prod}.as_count()))
+      / (1 - 0.99)
+    ) > 14.4
+  message: |
+    Scoring-api is burning its latency error budget at 14.4x rate (1h window).
+    At this rate, the full 28-day budget is exhausted in <2 days.
+    Runbook: docs/sre-ops/runbooks/inference-latency-degradation.md
+    @pagerduty-ml-platform
+  tags:
+    - "service:scoring-api"
+    - "severity:p1"
+    - "slo:scoring-api-latency"
+  priority: 1

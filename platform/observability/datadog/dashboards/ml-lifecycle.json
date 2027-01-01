@@ -1,0 +1,35 @@
+{
+  "title": "ML Lifecycle, Training & Promotion",
+  "description": "Drift detection, training workflow status, model-promoter outcomes.",
+  "widgets": [
+    {
+      "definition": {
+        "type": "timeseries",
+        "title": "Drift events by category (last 7 days)",
+        "requests": [{"q": "sum:drift_monitor.drift_events{env:prod} by {category}.as_count()", "display_type": "bars"}]
+      }
+    },
+    {
+      "definition": {
+        "type": "timeseries",
+        "title": "Training workflows by outcome",
+        "requests": [{"q": "sum:argo.workflows{namespace:ml-batch} by {phase}.as_count()", "display_type": "bars"}]
+      }
+    },
+    {
+      "definition": {
+        "type": "timeseries",
+        "title": "Promotion outcomes (last 30 days)",
+        "requests": [{"q": "sum:model_promoter.outcomes{env:prod} by {outcome}.as_count()", "display_type": "bars"}]
+      }
+    },
+    {
+      "definition": {
+        "type": "query_value",
+        "title": "Time since last successful promotion (hours)",
+        "requests": [{"q": "max:model_promoter.hours_since_last_promotion{env:prod}", "aggregator": "last"}]
+      }
+    }
+  ],
+  "layout_type": "ordered"
+}

@@ -1,0 +1,21 @@
+# Code owners for ml-fraud-platform.
+# For a personal portfolio repo this is mostly aspirational, but
+# the structure of ownership is itself a design statement.
+
+# Default — anyone
+* @zoltan-szekely
+
+# Infra changes need infra review
+/infra/                @zoltan-szekely
+/platform/k8s/         @zoltan-szekely
+/platform/security/    @zoltan-szekely
+
+# ADRs need a second pair of eyes (in a real team)
+/docs/architecture/adr/  @zoltan-szekely
+
+# Runbooks need on-call review
+/docs/sre-ops/runbooks/  @zoltan-szekely
+
+# Pipeline changes
+/pipelines/  @zoltan-szekely
+/.github/    @zoltan-szekely

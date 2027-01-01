@@ -1,0 +1,64 @@
+# KServe InferenceService for the fraud scoring model.
+# Pulls the model artifact from MLflow at startup, serves over HTTP.
+# Canary traffic split is set by model-promoter on each promotion.
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: fraud-scorer
+  namespace: ml-serving
+  annotations:
+    serving.kserve.io/deploymentMode: "Serverless"
+spec:
+  predictor:
+    serviceAccountName: scoring-api
+    tolerations:
+      - key: workload
+        operator: Equal
+        value: ml-serving
+        effect: NoSchedule
+    nodeSelector:
+      workload: ml-serving
+    minReplicas: 2
+    maxReplicas: 10
+    scaleTarget: 100  # KEDA-friendly RPS-based scaling overrides this
+    scaleMetric: rps
+    canaryTrafficPercent: 0  # set by model-promoter
+    containers:
+      - name: scoring-api
+        image: ${ACR_LOGIN_SERVER}/scoring-api:${IMAGE_TAG}
+        ports:
+          - containerPort: 8080
+            protocol: TCP
+        env:
+          - name: MODEL_URI
+            value: "models:/fraud-scorer/Production"
+          - name: FEATURE_SERVICE_ADDR
+            value: "feature-service.ml-serving.svc.cluster.local:50051"
+          - name: MLFLOW_TRACKING_URI
+            value: "http://mlflow.mlflow.svc.cluster.local:5000"
+        resources:
+          requests:
+            cpu: 1000m
+            memory: 2Gi
+          limits:
+            cpu: 2000m
+            memory: 4Gi
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 5
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 65532
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]

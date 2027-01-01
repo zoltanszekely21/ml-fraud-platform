@@ -1,0 +1,9 @@
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: investigation-agent-eventhub-auth
+  namespace: llm
+spec:
+  podIdentity:
+    provider: azure-workload
+    identityId: ${INVESTIGATION_AGENT_AAD_CLIENT_ID}

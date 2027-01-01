@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mlflow
+  namespace: mlflow
+  labels:
+    app: mlflow
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mlflow
+  template:
+    metadata:
+      labels:
+        app: mlflow
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: mlflow
+      tolerations:
+        - key: workload
+          operator: Equal
+          value: ml-serving
+          effect: NoSchedule
+      containers:
+        - name: mlflow
+          image: ${ACR_LOGIN_SERVER}/mlflow-tracking:${IMAGE_TAG}
+          args:
+            - "mlflow"
+            - "server"
+            - "--host=0.0.0.0"
+            - "--port=5000"
+            - "--backend-store-uri=$(BACKEND_STORE_URI)"
+            - "--default-artifact-root=$(ARTIFACT_ROOT)"
+            - "--workers=4"
+          ports:
+            - containerPort: 5000
+          env:
+            - name: BACKEND_STORE_URI
+              valueFrom:
+                secretKeyRef:
+                  name: mlflow-backend
+                  key: connection-string
+            - name: ARTIFACT_ROOT
+              value: "wasbs://mlflow-artifacts@${STORAGE_ACCOUNT_NAME}.blob.core.windows.net/"
+            - name: AZURE_STORAGE_ACCOUNT
+              value: "${STORAGE_ACCOUNT_NAME}"
+          resources:
+            requests: { cpu: "500m", memory: "1Gi" }
+            limits:   { cpu: "2",    memory: "4Gi" }
+          livenessProbe:
+            httpGet: { path: /health, port: 5000 }
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          readinessProbe:
+            httpGet: { path: /health, port: 5000 }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mlflow
+  namespace: mlflow
+spec:
+  selector:
+    app: mlflow
+  ports:
+    - port: 5000
+      targetPort: 5000
+      protocol: TCP

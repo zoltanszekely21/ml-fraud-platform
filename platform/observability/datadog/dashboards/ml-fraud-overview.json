@@ -1,0 +1,81 @@
+{
+  "title": "ML Fraud Platform, Overview",
+  "description": "Top-level overview of the platform: scoring SLO, retraining loop health, LLM agent health, cost.",
+  "widgets": [
+    {
+      "definition": {
+        "type": "slo",
+        "title": "Scoring API latency SLO",
+        "slo_id": "scoring-api-latency",
+        "show_error_budget": true,
+        "view_type": "detail",
+        "time_windows": ["7d", "30d"]
+      }
+    },
+    {
+      "definition": {
+        "type": "slo",
+        "title": "Scoring API availability SLO",
+        "slo_id": "scoring-api-availability",
+        "show_error_budget": true
+      }
+    },
+    {
+      "definition": {
+        "type": "timeseries",
+        "title": "Scoring API: requests/sec by model version",
+        "requests": [
+          {
+            "q": "sum:scoring_api.requests_total{env:prod} by {model_version}.as_rate()",
+            "display_type": "line"
+          }
+        ]
+      }
+    },
+    {
+      "definition": {
+        "type": "timeseries",
+        "title": "Score distribution PSI vs previous revision",
+        "requests": [
+          {
+            "q": "max:scoring_api.score_distribution_psi_vs_previous_revision{env:prod}",
+            "display_type": "line"
+          }
+        ],
+        "markers": [{"value": "y = 0.15", "display_type": "error dashed"}]
+      }
+    },
+    {
+      "definition": {
+        "type": "timeseries",
+        "title": "Days since last successful model promotion",
+        "requests": [{"q": "max:model_promoter.days_since_last_promotion{env:prod}", "display_type": "bars"}]
+      }
+    },
+    {
+      "definition": {
+        "type": "timeseries",
+        "title": "Investigation agent: investigations/hour",
+        "requests": [{"q": "sum:investigation_agent.reports_succeeded{env:prod}.as_rate()", "display_type": "area"}]
+      }
+    },
+    {
+      "definition": {
+        "type": "timeseries",
+        "title": "LLM cost per day (USD)",
+        "requests": [{"q": "sum:investigation_agent.llm_tokens_cost_usd{env:prod}.as_count()", "display_type": "bars"}]
+      }
+    },
+    {
+      "definition": {
+        "type": "timeseries",
+        "title": "Drift: feature PSI by feature",
+        "requests": [{"q": "max:drift_monitor.feature_psi{env:prod} by {feature}", "display_type": "line"}]
+      }
+    }
+  ],
+  "template_variables": [
+    {"name": "env", "prefix": "env", "default": "prod"}
+  ],
+  "layout_type": "ordered"
+}

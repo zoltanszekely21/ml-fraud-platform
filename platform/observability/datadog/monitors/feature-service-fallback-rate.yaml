@@ -1,0 +1,21 @@
+apiVersion: datadoghq.com/v1alpha1
+kind: DatadogMonitor
+metadata:
+  name: feature-service-fallback-rate
+  namespace: datadog
+spec:
+  name: "[ml-fraud] feature-service Redis fallback rate > 5%"
+  type: metric alert
+  query: |
+    avg(last_10m):(
+      sum:feature_service.redis_misses{env:prod}.as_rate() /
+      sum:feature_service.requests_total{env:prod}.as_rate()
+    ) > 0.05
+  message: |
+    Feature service falling through to Postgres on >5% of requests.
+    Indicates Redis pressure or downstream issue.
+    Runbook: docs/sre-ops/runbooks/feature-store-incident.md
+    @ml-platform-team
+  tags:
+    - "service:feature-service"
+    - "severity:p2"

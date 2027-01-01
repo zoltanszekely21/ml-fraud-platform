@@ -1,0 +1,21 @@
+openapi: 3.0.3
+info:
+  title: feature-service
+  version: 1.0.0
+  description: |
+    Online feature store. gRPC primary; HTTP for health probes only.
+    The real data path is gRPC over port 50051 — see the .proto definition.
+    Latency target: p99 < 15ms.
+paths:
+  /healthz:
+    get:
+      summary: Liveness
+      responses:
+        '200':
+          description: Alive
+  /readyz:
+    get:
+      summary: Readiness
+      responses:
+        '200':
+          description: Ready

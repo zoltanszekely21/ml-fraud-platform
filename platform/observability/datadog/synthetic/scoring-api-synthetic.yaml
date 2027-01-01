@@ -1,0 +1,48 @@
+# Synthetic API test against scoring-api from outside the cluster.
+# Catches issues at the App Gateway / WAF / ingress boundary.
+apiVersion: datadoghq.com/v1alpha1
+kind: DatadogSynthetic
+metadata:
+  name: scoring-api-edge-synthetic
+  namespace: datadog
+spec:
+  name: "scoring-api edge synthetic - score endpoint"
+  type: api
+  subtype: http
+  config:
+    request:
+      method: POST
+      url: "https://api.fraud-platform.example.com/v1/score"
+      headers:
+        Content-Type: "application/json"
+        Authorization: "Bearer {{ synthetic_token }}"
+      body: |
+        {
+          "transaction_id": "synthetic-{{ now }}",
+          "customer_id": "synthetic-customer",
+          "amount": 100.00,
+          "currency": "EUR",
+          "merchant_id": "test-merchant",
+          "timestamp": "{{ now_iso }}"
+        }
+    assertions:
+      - type: statusCode
+        operator: is
+        target: 200
+      - type: responseTime
+        operator: lessThan
+        target: 200
+      - type: body
+        operator: validatesJSONPath
+        target:
+          jsonPath: "$.score"
+          operator: isType
+          targetValue: number
+  locations:
+    - "aws:eu-west-1"
+    - "aws:eu-central-1"
+  options:
+    tick_every: 60
+    monitor_priority: 2
+    min_failure_duration: 120
+    retry: { count: 2, interval: 30 }

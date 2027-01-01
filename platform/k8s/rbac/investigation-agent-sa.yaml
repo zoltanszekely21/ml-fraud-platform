@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: investigation-agent
+  namespace: llm
+  annotations:
+    azure.workload.identity/client-id: ${INVESTIGATION_AGENT_AAD_CLIENT_ID}
+  labels:
+    azure.workload.identity/use: "true"

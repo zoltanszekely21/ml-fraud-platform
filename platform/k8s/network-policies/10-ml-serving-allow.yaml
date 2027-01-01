@@ -1,0 +1,45 @@
+# Allow Istio gateway ingress to scoring-api; allow scoring-api egress to feature-service.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-from-istio
+  namespace: ml-serving
+spec:
+  podSelector:
+    matchLabels:
+      app: scoring-api
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: istio-system
+      ports:
+        - port: 8080
+          protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-scoring-to-feature-service
+  namespace: ml-serving
+spec:
+  podSelector:
+    matchLabels:
+      app: scoring-api
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: feature-service
+      ports:
+        - port: 50051  # gRPC
+          protocol: TCP
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              name: kube-system
+      ports:
+        - port: 53
+          protocol: UDP

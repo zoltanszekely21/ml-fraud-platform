@@ -1,0 +1,18 @@
+apiVersion: datadoghq.com/v1alpha1
+kind: DatadogSLO
+metadata:
+  name: investigation-agent-success
+  namespace: datadog
+spec:
+  name: "investigation-agent success rate"
+  description: "99% of consumed events produce a successful investigation"
+  type: metric
+  query:
+    numerator:   "sum:investigation_agent.reports_succeeded{env:prod}.as_count()"
+    denominator: "sum:investigation_agent.events_consumed{env:prod}.as_count()"
+  thresholds:
+    - target: 99.0
+      timeframe: "30d"
+      warning: 99.5
+  tags:
+    - "service:investigation-agent"

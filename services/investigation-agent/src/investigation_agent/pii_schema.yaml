@@ -1,0 +1,16 @@
+# Catalogue of PII field types and their redaction handlers.
+# Adding a new field type requires explicit handling.
+fields:
+  - name: email
+    handler: redact_email
+  - name: phone
+    handler: redact_phone
+  - name: customer_id
+    handler: redact_customer_id
+  - name: name
+    handler: redact_name
+  - name: address
+    handler: redact_address
+
+# Behavior on encountering a field not in this list:
+on_unknown_field: dlq  # 'dlq' (safe) or 'skip' (dev-only)

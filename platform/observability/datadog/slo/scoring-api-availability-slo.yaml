@@ -1,0 +1,18 @@
+apiVersion: datadoghq.com/v1alpha1
+kind: DatadogSLO
+metadata:
+  name: scoring-api-availability
+  namespace: datadog
+spec:
+  name: "scoring-api availability"
+  description: "99.9% of requests return 2xx (excluding 4xx)"
+  type: metric
+  query:
+    numerator:   "sum:scoring_api.requests_2xx{env:prod}.as_count()"
+    denominator: "sum:scoring_api.requests_non_4xx{env:prod}.as_count()"
+  thresholds:
+    - target: 99.9
+      timeframe: "30d"
+      warning: 99.95
+  tags:
+    - "service:scoring-api"

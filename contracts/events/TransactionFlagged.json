@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fraud-platform.example.com/TransactionFlagged/v1",
+  "title": "TransactionFlagged",
+  "description": "Emitted by scoring-api when a transaction's score >= human_review_threshold. Consumed by investigation-agent.",
+  "type": "object",
+  "required": ["event_id", "event_time", "transaction_id", "customer_id", "score", "model_version"],
+  "properties": {
+    "event_id": { "type": "string", "format": "uuid" },
+    "event_time": { "type": "string", "format": "date-time" },
+    "transaction_id": { "type": "string" },
+    "customer_id": { "type": "string" },
+    "amount": { "type": "number" },
+    "currency": { "type": "string" },
+    "merchant_id": { "type": "string" },
+    "score": { "type": "number", "minimum": 0, "maximum": 1 },
+    "model_version": { "type": "string" },
+    "flagging_reason": { "type": "string", "enum": ["score_above_review_threshold", "score_above_decline_threshold"] },
+    "trace_id": { "type": "string" }
+  }
+}

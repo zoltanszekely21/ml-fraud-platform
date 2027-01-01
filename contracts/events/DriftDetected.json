@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fraud-platform.example.com/DriftDetected/v1",
+  "title": "DriftDetected",
+  "description": "Emitted by drift-monitor when PSI/KS thresholds are breached. Consumed by training-orchestrator.",
+  "type": "object",
+  "required": ["event_id", "event_time", "category", "subject", "metric_value", "threshold"],
+  "properties": {
+    "event_id": { "type": "string", "format": "uuid" },
+    "event_time": { "type": "string", "format": "date-time" },
+    "category": { "type": "string", "enum": ["prediction_drift", "feature_drift", "target_drift"] },
+    "subject": { "type": "string", "description": "Feature name or 'score' for prediction drift" },
+    "metric": { "type": "string", "enum": ["psi", "ks", "chi_squared", "z_proportion"] },
+    "metric_value": { "type": "number" },
+    "threshold": { "type": "number" },
+    "reference_window": { "type": "string" },
+    "current_window": { "type": "string" },
+    "report_url": { "type": "string", "format": "uri" }
+  }
+}

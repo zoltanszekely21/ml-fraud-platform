@@ -1,0 +1,19 @@
+apiVersion: datadoghq.com/v1alpha1
+kind: DatadogMonitor
+metadata:
+  name: scoring-api-availability
+  namespace: datadog
+spec:
+  name: "[ml-fraud] scoring-api 5xx rate above 0.1%"
+  type: query alert
+  query: |
+    avg(last_5m):(
+      sum:scoring_api.requests_5xx{env:prod}.as_rate() /
+      sum:scoring_api.requests_total{env:prod}.as_rate()
+    ) > 0.001
+  message: |
+    Scoring-api 5xx rate above 0.1% for 5 minutes.
+    @pagerduty-ml-platform
+  tags:
+    - "service:scoring-api"
+    - "severity:p1"

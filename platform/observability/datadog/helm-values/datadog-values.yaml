@@ -1,0 +1,70 @@
+# Datadog Helm values for the ML Fraud Platform.
+# Cluster agent + node agent + APM + DogStatsD.
+# API key and APP key are projected via CSI Secrets Store Driver from Key Vault.
+datadog:
+  apiKeyExistingSecret: datadog-api
+  appKeyExistingSecret: datadog-app
+  site: datadoghq.eu
+  clusterName: aks-prod-mlfraud-weu
+  tags:
+    - "env:prod"
+    - "platform:ml-fraud"
+    - "cost-center:fraud-platform"
+
+  apm:
+    enabled: true
+    portEnabled: true
+    socketEnabled: true
+
+  logs:
+    enabled: true
+    containerCollectAll: true
+    containerCollectUsingFiles: true
+
+  dogstatsd:
+    useHostPort: true
+    nonLocalTraffic: true
+
+  processAgent:
+    enabled: true
+
+  systemProbe:
+    enabled: true
+
+  networkMonitoring:
+    enabled: true
+
+  orchestratorExplorer:
+    enabled: true
+
+  kubeStateMetricsEnabled: true
+  kubeStateMetricsCore:
+    enabled: true
+
+  prometheusScrape:
+    enabled: true
+    serviceEndpoints: true
+
+  podLabelsAsTags:
+    app: app
+    version: version
+    team: team
+    cost-center: cost_center
+
+clusterAgent:
+  enabled: true
+  replicas: 2
+  metricsProvider:
+    enabled: true
+    useDatadogMetrics: true
+
+agents:
+  containers:
+    agent:
+      resources:
+        requests: { cpu: "200m", memory: "256Mi" }
+        limits:   { cpu: "500m", memory: "1Gi" }
+    traceAgent:
+      resources:
+        requests: { cpu: "100m", memory: "128Mi" }
+        limits:   { cpu: "300m", memory: "512Mi" }

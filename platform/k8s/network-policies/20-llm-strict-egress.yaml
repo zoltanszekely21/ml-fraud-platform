@@ -1,0 +1,45 @@
+# Strictest namespace: llm.
+# Only Azure OpenAI, Azure AI Search, Postgres (private endpoints) are reachable.
+# DNS limited to internal resolver only.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: llm-egress-allowlist
+  namespace: llm
+spec:
+  podSelector:
+    matchLabels:
+      app: investigation-agent
+  policyTypes: [Egress]
+  egress:
+    # DNS to kube-system only
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              name: kube-system
+      ports:
+        - port: 53
+          protocol: UDP
+    # Azure OpenAI private endpoint (cluster-internal CIDR)
+    - to:
+        - ipBlock:
+            cidr: 10.0.20.0/24  # ai-services subnet
+      ports:
+        - port: 443
+          protocol: TCP
+    # Postgres private endpoint
+    - to:
+        - ipBlock:
+            cidr: 10.0.10.0/24  # data-services subnet
+      ports:
+        - port: 5432
+          protocol: TCP
+    # Event Hubs and Service Bus (resolved via private endpoints in data-services)
+    - to:
+        - ipBlock:
+            cidr: 10.0.10.0/24
+      ports:
+        - port: 5671
+          protocol: TCP
+        - port: 9093  # Kafka
+          protocol: TCP

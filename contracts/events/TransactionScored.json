@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fraud-platform.example.com/TransactionScored/v1",
+  "title": "TransactionScored",
+  "description": "Emitted by scoring-api for every scored transaction. Used by analytics and audit consumers.",
+  "type": "object",
+  "required": ["event_id", "event_time", "transaction_id", "customer_id", "score", "decision", "model_version"],
+  "properties": {
+    "event_id": { "type": "string", "format": "uuid" },
+    "event_time": { "type": "string", "format": "date-time" },
+    "transaction_id": { "type": "string" },
+    "customer_id": { "type": "string" },
+    "amount": { "type": "number", "minimum": 0 },
+    "currency": { "type": "string", "minLength": 3, "maxLength": 3 },
+    "merchant_id": { "type": "string" },
+    "score": { "type": "number", "minimum": 0, "maximum": 1 },
+    "decision": { "type": "string", "enum": ["approve", "review", "decline"] },
+    "model_version": { "type": "string" },
+    "trace_id": { "type": "string" }
+  }
+}
